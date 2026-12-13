@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-style="tape">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>切割拼補裁縫鋪</title>
+<meta name="claude:search" content="國小三年級面積與平方公分的互動教具，有三種模式：裁縫模式隨機出一塊由整格、半格小三角和跨兩格大三角組成的布讓學生算面積，可拖曳、旋轉、翻轉、剪開布塊並看拼補動畫；設計模式抽任務卡，用布塊拼出指定平方公分的作品；超速裁縫鋪設定每題秒數自動換題，可輸入作答或只顯示題目；設計師工作室一次產生8到48題，每頁8題匯出成PDF考卷。畫面是深色裁布桌配上布尺刻度的裁縫鋪風格。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:light-dark(#3a3530,#1b1916);--tex:rgba(212,189,110,.06);--card:light-dark(#fbf6e6,#2a2621);--ink:light-dark(#24201b,#f3ecdf);--soft:light-dark(#6b6357,#b8ad9c);--paper:light-dark(#fffdf6,#332e28);--grid:light-dark(#d6cdb9,#544c41);--edge:light-dark(#24201b,#f3ecdf);--acc:#d4bd6e;--mark:light-dark(#b8472a,#f08a5d);--accink:#24201b;--thread:#d4bd6e;--chip:light-dark(#efe6cf,#3a342c);--f1:#a9d2f0;--f2:#5f98c9;--head:#d4bd6e;--headsoft:#e8dcc4;--tf:"Noto Serif TC"}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:repeating-linear-gradient(45deg,var(--tex) 0 2px,transparent 2px 6px);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--thread);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1320px;margin:0 auto;padding:24px max(5vw,16px) 16px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font:900 clamp(34px,5vw,50px)/1.05 var(--tf),"Noto Sans TC",sans-serif;color:var(--head);letter-spacing:.03em}
+header p{margin:6px 0 0;color:var(--headsoft)}
+nav{max-width:1320px;margin:0 auto;padding:0 max(5vw,16px) 16px;display:flex;gap:8px;flex-wrap:wrap}
+nav a{display:flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:999px;text-decoration:none;font-weight:700;color:var(--head);border:2px solid var(--head)}
+nav a[aria-current=page]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+</style>
+<header>
+<div><h1>切割拼補裁縫鋪</h1><p>剪一剪、轉一轉、拼一拼，數數這塊布有幾平方公分。</p></div>
+</header>
+<nav aria-label="模式">
+<a href="#tailor" id="nav-tailor">裁縫模式</a>
+<a href="#design" id="nav-design">設計模式</a>
+<a href="#speed" id="nav-speed">超速裁縫鋪</a>
+<a href="#studio" id="nav-studio">設計師工作室</a>
+</nav>
+
+<style>
+.view{max-width:1320px;margin:0 auto;padding:0 max(5vw,16px) 28px}
+.view[hidden]{display:none}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px}
+@media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:18px;position:relative}
+.card>*{position:relative;z-index:1}
+.card::after{content:"";position:absolute;pointer-events:none;z-index:0}
+.card{border-radius:4px 4px 16px 16px;margin-top:18px}
+.card::before{content:"";position:absolute;left:0;right:0;top:-18px;height:18px;border-radius:4px 4px 0 0;background:#d4bd6e repeating-linear-gradient(90deg,#24201b 0 1.5px,transparent 1.5px 10px) bottom/100% 6px no-repeat}
+.card::after{left:0;right:0;top:-18px;height:18px;background:repeating-linear-gradient(90deg,#24201b 0 2px,transparent 2px 50px) bottom/100% 11px no-repeat}
+.mat{display:flex;flex-direction:column;gap:10px}
+.mathead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:2px 6px 0}
+.mathead b{font-size:18px}.mathead span{color:var(--soft);font-size:15px}
+.board{width:100%;height:auto;display:block;border-radius:10px;background:var(--paper);touch-action:none;user-select:none;-webkit-user-select:none}
+.board .pc{cursor:grab}
+.caption{min-height:26px;padding:0 6px;color:var(--soft)}
+.caption strong{color:var(--ink)}
+.trow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.trow button,.tools button{background:transparent;border:2px solid var(--grid);font-weight:500;padding:4px 6px;line-height:1.25}
+.trow button:disabled{opacity:.4;cursor:not-allowed}
+.tools button[aria-pressed=true],.trow button[aria-pressed=true]{border-color:var(--thread);background:color-mix(in srgb,var(--thread) 18%,transparent)}
+.side{display:flex;flex-direction:column;gap:14px}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lv button{border:2px solid transparent;background:var(--chip);padding:6px 4px;line-height:1.25}
+.lv button small{display:block;font-size:13px;color:var(--soft)}
+.lv button[aria-pressed=true]{border-color:var(--acc)}
+.big{background:var(--acc);color:var(--accink);border:0;font-size:20px;font-weight:700;padding:10px;min-height:54px;box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+.mode{font-size:18px;margin-bottom:8px}
+.mode[aria-pressed=true]{transform:translateY(4px);box-shadow:inset 0 3px 6px rgba(0,0,0,.35);background:color-mix(in srgb,var(--acc) 80%,#000)}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+.ans label{display:block;font-weight:700;margin-bottom:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.num{width:110px;font-size:28px;font-weight:700;text-align:center;padding:6px;border-radius:10px;border:2px solid var(--grid);background:var(--paper)}
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.pad button{background:var(--chip);border:0;font-size:20px;padding:0;white-space:nowrap}
+.dark{width:100%;margin-top:10px;background:var(--ink);color:var(--card);border:0;font-size:18px;font-weight:700}
+.fb{min-height:26px;margin-top:8px;font-weight:700}
+.fb.ok{color:light-dark(#11743f,#6fdc9c)}.fb.bad{color:light-dark(#b3261e,#ff8a80)}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sol{background:var(--chip);border-radius:12px;padding:12px 14px;line-height:1.8}
+.sol[hidden]{display:none}
+.key{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--edge)}
+.score{display:flex;gap:16px;color:var(--soft);font-size:15px;flex-wrap:wrap}
+.score b{color:var(--ink);font-size:20px}
+.lbl{font-weight:700;font-size:15px;color:var(--soft);margin:0 0 6px}
+</style>
+
+<section class="view" id="v-tailor" aria-label="裁縫模式">
+<div class="layout">
+<div class="card mat">
+<div class="mathead"><b id="t-lvname">進階：整格、半格和大三角</b><span>每 1 小格是 1 平方公分</span></div>
+<svg class="board" id="tb" role="img" aria-label="方格紙上的一塊布"></svg>
+<div class="caption" id="t-cap"></div>
+<div class="trow">
+<button id="t-rot">旋轉</button><button id="t-flip">翻轉</button><button id="t-cut">剪一刀</button><button id="t-reset">還原布塊</button>
+</div>
+</div>
+<div class="card side">
+<div class="lv" role="group" aria-label="難度">
+<button id="lv-easy" data-lv="easy" aria-pressed="false">入門<small>整格＋半格</small></button>
+<button id="lv-mid" data-lv="mid" aria-pressed="true">進階<small>加大三角</small></button>
+<button id="lv-hard" data-lv="hard" aria-pressed="false">挑戰<small>更大塊</small></button>
+</div>
+<button class="big" id="t-new">裁一塊新布</button>
+<div class="ans">
+<label for="t-ans">這塊布的面積是</label>
+<div class="row"><input class="num" id="t-ans" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="t-fb"><span style="font-size:18px">平方公分</span></div>
+<div class="pad" id="t-pad"></div>
+<button class="dark" id="t-check">檢查答案</button>
+<div class="fb" id="t-fb" role="status"></div>
+</div>
+<div class="tools">
+<button id="t-mark" aria-pressed="false">防漏數標記</button>
+<button id="t-hint" aria-pressed="false">顏色提示</button>
+<button id="t-sew" aria-pressed="false">拼補示範</button>
+<button id="t-solb" aria-pressed="false">看解答</button>
+</div>
+<div class="sol" id="t-sol" hidden></div>
+<div class="score"><span>完成 <b id="s-all">0</b> 題</span><span>一次就答對 <b id="s-ok">0</b> 題</span></div>
+</div>
+</div>
+</section>
+
+<style>
+.task{background:var(--chip);border-radius:14px;padding:14px 16px}
+.task h2{margin:0 0 4px;font:700 24px/1.2 var(--tf),"Noto Sans TC",sans-serif}
+.task p{margin:0}
+.pal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pal button{font-size:15px}
+.pal button[aria-pressed=true]{border-color:var(--mark)}
+.pal button{background:var(--chip);border:2px solid transparent;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-weight:500}
+.pal svg{width:44px;height:26px}
+.fab{display:flex;gap:8px;flex-wrap:wrap}
+.fab button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0}
+.fab button[aria-pressed=true]{border-color:var(--ink)}
+.cnt{color:var(--soft)}
+.cnt b{color:var(--ink)}
+.win{border:3px solid var(--thread);border-radius:14px;padding:14px;text-align:center}
+.win strong{display:block;font:700 26px/1.2 var(--tf),"Noto Sans TC",sans-serif;margin-bottom:6px}
+.win[hidden]{display:none}
+</style>
+<section class="view" id="v-design" aria-label="設計模式" hidden>
+<div class="layout">
+<div class="card mat">
+<div class="mathead"><b>設計台</b><span>每 1 小格是 1 平方公分</span></div>
+<svg class="board" id="db" role="img" aria-label="設計台方格紙"></svg>
+<div class="caption" id="d-cap">在設計台上點一下，就會填滿那一格。點已經放好的布塊可以選取，再旋轉、翻轉或刪除。</div>
+<div class="trow">
+<button id="d-rot">旋轉</button><button id="d-flip">翻轉</button><button id="d-del">刪除</button><button id="d-clear">清空</button>
+</div>
+</div>
+<div class="card side">
+<div class="task" id="d-task"></div>
+<div class="row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
+<button class="big mode" id="d-draw" aria-pressed="true">抽任務卡</button>
+<button class="big mode" id="d-free" aria-pressed="false">自由創作</button>
+</div>
+<div>
+<p class="lbl">選工具，再到設計台上點一下</p>
+<div class="pal" id="d-pal" role="group" aria-label="工具" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<button id="d-t-sq" data-t="sq" aria-pressed="true"><svg viewBox="0 0 44 26" aria-hidden="true"><rect x="10" y="1" width="24" height="24" fill="#a9d2f0" stroke="#24201b" stroke-width="1.5"/></svg>整格</button>
+<button id="d-t-sm" data-t="sm" aria-pressed="false"><svg viewBox="0 0 44 26" aria-hidden="true"><polygon points="10,1 10,25 34,25" fill="#a9d2f0" stroke="#24201b" stroke-width="1.5"/></svg>小三角</button>
+<button id="d-t-bh" data-t="bh" aria-pressed="false"><svg viewBox="0 0 44 26" aria-hidden="true"><polygon points="1,1 1,25 43,25" fill="#a9d2f0" stroke="#24201b" stroke-width="1.5"/></svg>大三角（橫）</button>
+<button id="d-t-bv" data-t="bv" aria-pressed="false"><svg viewBox="0 0 44 26" aria-hidden="true"><polygon points="16,1 16,25 28,25" fill="#a9d2f0" stroke="#24201b" stroke-width="1.5"/></svg>大三角（直）</button>
+</div>
+</div>
+<div>
+<p class="lbl">選布料</p>
+<div class="fab" id="d-fab" role="group" aria-label="布料"></div>
+</div>
+<div class="cnt" id="d-cnt"></div>
+<button class="dark" id="d-done" style="margin-top:0">我拼好了！</button>
+<div class="fb" id="d-fb" role="status"></div>
+<div class="win" id="d-win" hidden></div>
+</div>
+</div>
+</section>
+
+<style>
+.studio{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:880px){.studio{grid-template-columns:minmax(0,1fr)}}
+.form{display:flex;flex-direction:column;gap:12px}
+.form label{font-weight:700;display:flex;flex-direction:column;gap:4px}
+.form input[type=text],.form select{font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--grid);background:var(--paper)}
+.form .chk{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.form .chk input{width:22px;height:22px}
+.pages{display:flex;flex-direction:column;gap:18px}
+.pg{background:var(--card);border-radius:14px;padding:12px}
+.pg img{width:100%;max-width:620px;display:block;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.25);background:#fff}
+.reroll{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.reroll button{min-width:44px;background:var(--chip);border:0;font-size:14px;padding:0 8px}
+.empty{color:var(--soft);padding:24px;text-align:center}
+</style>
+<section class="view" id="v-studio" aria-label="設計師工作室" hidden>
+<div class="studio">
+<div class="card form">
+<label for="w-title">考卷標題<input type="text" id="w-title" value="面積練習：數一數有幾平方公分"></label>
+<label for="w-n">題數（一頁 8 題）<select id="w-n"><option>8</option><option selected>16</option><option>24</option><option>32</option><option>40</option><option>48</option></select></label>
+<label for="w-lv">難度<select id="w-lv"><option value="easy">入門：整格＋半格</option><option value="mid" selected>進階：加大三角</option><option value="hard">挑戰：更大塊</option><option value="mix">混合：由易到難</option></select></label>
+<label class="chk" for="w-key"><input type="checkbox" id="w-key" checked>最後附一頁解答</label>
+<button class="big" id="w-gen">產生題目</button>
+<button class="dark" id="w-pdf" style="margin-top:0">匯出 PDF</button>
+<div class="fb" id="w-fb" role="status"></div>
+<p style="margin:0;color:var(--soft);font-size:15px">每頁下方可以點題號單獨換一題。</p>
+</div>
+<div class="pages" id="w-pages"><div class="card empty">按「產生題目」，考卷預覽會出現在這裡。</div></div>
+</div>
+</section>
+
+<style>
+.timer{display:flex;align-items:center;gap:12px;padding:0 6px}
+.tbar{flex:1;height:14px;border-radius:7px;background:var(--chip);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--acc);border-radius:7px}
+.tbar i.low{background:var(--mark)}
+.tbar i.rv2{background:light-dark(#4f8fc0,#7fb6e0)}
+.secs{font:900 40px/1 var(--tf),"Noto Sans TC",sans-serif;min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.qno{font-size:18px;font-weight:700}
+.reveal{min-height:48px;padding:0 6px;font-size:22px;font-weight:700;color:var(--ink)}
+.reveal small{display:block;font-size:16px;font-weight:400;color:var(--soft)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.three .mode{font-size:16px;padding:6px 4px;line-height:1.25}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.form2{display:flex;flex-direction:column;gap:12px}
+.form2 label{font-weight:700;display:flex;flex-direction:column;gap:4px}
+.form2 select{font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--grid);background:var(--paper)}
+.form2 .chk{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.form2 .chk input{width:22px;height:22px}
+.sum{text-align:center}
+.sum b{display:block;font:900 52px/1.05 var(--tf),"Noto Sans TC",sans-serif;color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+<section class="view" id="v-speed" aria-label="超速裁縫鋪" hidden>
+<div class="layout">
+<div class="card mat">
+<div class="mathead"><span class="qno" id="p-qno">準備開始</span><span>每 1 小格是 1 平方公分</span></div>
+<div class="timer"><div class="tbar" aria-hidden="true"><i id="p-bar"></i></div><span class="secs" id="p-secs" role="timer" aria-live="off">--</span></div>
+<svg class="board" id="sb" role="img" aria-label="限時題目"></svg>
+<div class="reveal" id="p-rev" role="status"></div>
+</div>
+<div class="card side">
+<div class="form2" id="p-set">
+<p class="lbl" style="margin:0">設定</p>
+<label for="p-sec">每題時間<select id="p-sec"><option value="10">10 秒</option><option value="15">15 秒</option><option value="20" selected>20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option><option value="60">60 秒</option></select></label>
+<label for="p-n">題數<select id="p-n"><option>5</option><option selected>10</option><option>15</option><option>20</option><option value="0">不限，按結束才停</option></select></label>
+<label for="p-lv">難度<select id="p-lv"><option value="easy">入門：整格＋半格</option><option value="mid" selected>進階：加大三角</option><option value="hard">挑戰：更大塊</option><option value="mix">混合：由易到難</option></select></label>
+<div><p class="lbl">作答方式</p><div class="two">
+<button class="big mode" id="p-m-in" aria-pressed="true">輸入作答</button>
+<button class="big mode" id="p-m-show" aria-pressed="false">只顯示題目</button>
+</div></div>
+<div id="p-revopts"><p class="lbl">公布答案</p><div class="three" id="p-rbox" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<button class="big mode" id="p-r-each" data-r="each" aria-pressed="true">逐題公布</button>
+<button class="big mode" id="p-r-end" data-r="end" aria-pressed="false">最後公布</button>
+<button class="big mode" id="p-r-none" data-r="none" aria-pressed="false" hidden>不公布</button>
+</div><p id="p-fsnote" style="margin:8px 0 0;color:var(--soft);font-size:15px">每題時間到會顯示題目和答案。</p></div>
+<button class="dark" id="p-start" style="margin-top:0;min-height:54px;font-size:20px">開始計時</button>
+</div>
+<div id="p-run" hidden>
+<div class="ans" id="p-inbox">
+<label for="p-in">面積是</label>
+<div class="row"><input class="num" id="p-in" inputmode="numeric" autocomplete="off" maxlength="3"><span style="font-size:18px">平方公分</span></div>
+<div class="pad" id="p-pad"></div>
+<button class="dark" id="p-go">送出</button>
+<div class="fb" id="p-fb" role="status"></div>
+</div>
+<div class="score" style="margin:10px 0"><span>答對 <b id="p-ok">0</b> 題</span><span>已出 <b id="p-all">0</b> 題</span></div>
+<div class="two"><button id="p-pause" style="background:transparent;border:2px solid var(--grid);font-weight:700">暫停</button><button id="p-skip" style="background:transparent;border:2px solid var(--grid);font-weight:700">下一題</button></div>
+<button id="p-stop" style="width:100%;margin-top:8px;background:transparent;border:2px solid var(--mark);color:var(--mark);font-weight:700">結束</button>
+</div>
+<div id="p-end" class="sum" hidden></div>
+</div>
+</div>
+</section>
+
+<div class="stage" id="stage" hidden>
+<div class="stop"><span class="sq" id="q-qno">第 1 題</span><div class="tbar" aria-hidden="true"><i id="q-bar"></i></div><span class="ss" id="q-secs" role="timer">--</span></div>
+<div class="sbody" id="q-body"><svg id="qb" role="img" aria-label="投影題目"></svg></div>
+<div class="srev" id="q-rev" role="status"></div>
+<div class="lb" id="lb" hidden></div>
+<div class="sctl"><button id="q-pause">暫停</button><button id="q-skip">下一題</button><button id="q-stop">結束</button></div>
+</div>
+<style>
+.stage{position:fixed;inset:0;z-index:50;background-color:var(--bg);display:flex;flex-direction:column;gap:1.6vh;padding:2.5vh 3vw 9vh;color:var(--head)}
+.stop{display:flex;align-items:center;gap:2.5vw}
+.sq{font:900 max(26px,5vh)/1 var(--tf),"Noto Sans TC",sans-serif;white-space:nowrap}
+.ss{font:900 max(40px,9vh)/1 var(--tf),"Noto Sans TC",sans-serif;min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.stop .tbar{height:max(12px,2vh);background:rgba(255,255,255,.15)}
+.sbody{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+.sbody svg{height:100%;max-width:100%;aspect-ratio:12.5/9.5;border-radius:14px;background:var(--paper)}
+.srev{min-height:6vh;text-align:center;font:700 max(22px,4.2vh)/1.25 "Noto Sans TC",sans-serif}
+.srev small{display:block;font-weight:400;font-size:max(16px,2.6vh);color:var(--headsoft)}
+.sctl{position:absolute;right:3vw;bottom:2vh;display:flex;gap:8px}
+.sctl button{background:rgba(255,255,255,.12);color:var(--head);border:2px solid var(--head);font-weight:700;padding:4px 16px}
+.rv{flex:1;align-self:stretch;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px;overflow:auto;align-content:start;width:100%;height:100%}
+.rvc{background:var(--card);color:var(--ink);border:0;border-radius:12px;padding:10px;text-align:center;font-weight:700;font-size:19px;cursor:zoom-in;display:flex;flex-direction:column;gap:6px}
+.rvc svg{width:100%;height:170px;display:block;background:var(--paper);border-radius:8px}
+.okm{color:light-dark(#11743f,#6fdc9c);white-space:nowrap}.bdm{color:var(--mark);white-space:nowrap}
+.lb{position:absolute;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);display:flex;align-items:center;justify-content:center;padding:3vh 3vw}
+.lbin{background:var(--card);color:var(--ink);border-radius:18px;padding:2vh 2vw;display:flex;flex-direction:column;align-items:center;gap:1.2vh;max-width:96vw;max-height:94vh}
+.lbin svg{height:56vh;max-width:88vw;width:auto;background:var(--paper);border-radius:10px}
+.lbin .srev{color:var(--ink)}.lbin .srev small{color:var(--soft)}
+.lbt{font:900 max(24px,4vh)/1 var(--tf),"Noto Sans TC",sans-serif}
+.lbz{margin:0;font-size:max(18px,2.6vh);font-weight:700}
+.lbb{display:flex;gap:10px}.lbb button{background:var(--chip);border:0;font-weight:700;padding:4px 20px}.lbb button:disabled{opacity:.4}
+.sdone{text-align:center;font:900 max(36px,8vh)/1.2 var(--tf),"Noto Sans TC",sans-serif}
+</style>
+<style>
+footer{color:var(--headsoft);font-size:14px;max-width:1320px;margin:0 auto;padding:0 max(5vw,16px) 28px}
+</style>
+<footer>圖形隨機產生，面積一定是整數：小三角是半格，2 個拼成 1 格；大三角是 2 格長方形的一半，剪一刀轉半圈就變成 1 格。</footer>
+
+<script>
+{
+/* ---------- geometry ---------- */
+const $=id=>document.getElementById(id);
+const r2=x=>Math.round(x*2)/2;
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k];
+const rot=(q,a)=>[q[0]*Math.cos(a)-q[1]*Math.sin(a),q[0]*Math.sin(a)+q[1]*Math.cos(a)];
+const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+const ang=(a,b)=>{let t=Math.atan2(b[1],b[0])-Math.atan2(a[1],a[0]);while(t>Math.PI)t-=2*Math.PI;while(t<=-Math.PI)t+=2*Math.PI;return t};
+const cen=v=>[v.reduce((s,q)=>s+q[0],0)/v.length,v.reduce((s,q)=>s+q[1],0)/v.length];
+const parea=v=>{let s=0;for(let i=0;i<v.length;i++){const a=v[i],b=v[(i+1)%v.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2};
+const corners=(x,y,w=1,h=1)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+function inPoly(pt,v){let c=false;for(let i=0,j=v.length-1;i<v.length;j=i++){const[xi,yi]=v[i],[xj,yj]=v[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)c=!c}return c}
+const inside=(P,pt)=>P.some(p=>inPoly(pt,p.v));
+const clone=p=>({...p,v:p.v.map(q=>q.slice())});
+let UID=0;
+const mk=(k,v,o={})=>({id:++UID,k,v,...o});
+const mkSq=(x,y)=>mk('sq',corners(x,y));
+const mkSm=(x,y,k)=>{const c=corners(x,y);return mk('sm',[c[k],c[(k+3)%4],c[(k+1)%4]])};
+const mkBg=(x,y,w,h,k)=>{const c=corners(x,y,w,h),R=c[k],a=c[(k+3)%4],b=c[(k+1)%4];const L=d2(a,R)>d2(b,R)?a:b;return mk('bg',[R,L,L===a?b:a])};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const key=(x,y)=>x+','+y;
+
+/* boundary: thick where only one side is cloth */
+function edges(P){const out=[],E=.03;
+  for(const p of P){const v=p.v;for(let i=0;i<v.length;i++){const a=v[i],b=v[(i+1)%v.length],d=sub(b,a),len=Math.hypot(...d),n=[-d[1]/len,d[0]/len],k=Math.max(2,Math.round(len*4));
+    for(let s=0;s<k;s++){const p0=add(a,mul(d,s/k)),p1=add(a,mul(d,(s+1)/k)),m=mul(add(p0,p1),.5);
+      if(inside(P,add(m,mul(n,E)))!==inside(P,add(m,mul(n,-E))))out.push([p0,p1])}}}
+  return out}
+const segD=S=>S.map(([a,b])=>`M${a[0].toFixed(3)} ${a[1].toFixed(3)}L${b[0].toFixed(3)} ${b[1].toFixed(3)}`).join('');
+function fullCells(P,C,R){const out=[];for(let y=0;y<R;y++)for(let x=0;x<C;x++)if([[.5,.5],[.15,.15],[.85,.15],[.85,.85],[.15,.85]].every(([a,b])=>inside(P,[x+a,y+b])))out.push([x,y]);return out}
+
+/* ---------- puzzle generator ---------- */
+const LV={easy:{name:'入門：整格和半格',sq:[5,9],sm:[2,4],bg:[0,0]},mid:{name:'進階：整格、半格和大三角',sq:[6,10],sm:[2,4],bg:[1,2]},hard:{name:'挑戰：更大塊的布',sq:[9,14],sm:[2,6],bg:[2,4]}};
+function gen(level,C=12,R=9){
+  const cfg=LV[level];
+  for(let t=0;t<500;t++){
+    const blob=new Set(),inX=x=>x>=2&&x<=C-3,inY=y=>y>=2&&y<=R-3;
+    blob.add(key(ri(4,C-5),ri(3,R-4)));
+    const n=ri(...cfg.sq);
+    while(blob.size<n){const cand=[];
+      for(const k of blob){const[x,y]=k.split(',').map(Number);
+        for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,nk=key(nx,ny);if(!inX(nx)||!inY(ny)||blob.has(nk))continue;
+          let c=0;for(const[ex,ey]of[[1,0],[-1,0],[0,1],[0,-1]])if(blob.has(key(nx+ex,ny+ey)))c++;cand.push([nk,c*c+.3])}}
+      if(!cand.length)break;let r=Math.random()*cand.reduce((s,c)=>s+c[1],0);for(const c of cand){r-=c[1];if(r<=0){blob.add(c[0]);break}}}
+    if(blob.size<n)continue;
+    const used=new Set(blob),P=[...blob].map(k=>mkSq(...k.split(',').map(Number))),inB=(x,y)=>blob.has(key(x,y));
+    const side=(x,y,w,h,s)=>{const L=s===0||s===2?w:h;for(let i=0;i<L;i++){const q=s===0?[x+i,y-1]:s===1?[x+w,y+i]:s===2?[x+i,y+h]:[x-1,y+i];if(!inB(...q))return false}return true};
+    const KS=[[0,3],[0,1],[1,2],[2,3]];
+    const nb=ri(...cfg.bg);let pb=0;
+    if(nb){const bc=[];for(const[w,h]of[[2,1],[1,2]])for(let x=0;x+w<=C;x++)for(let y=0;y+h<=R;y++)for(let k=0;k<4;k++)if(KS[k].some(s=>side(x,y,w,h,s)))bc.push([x,y,w,h,k]);
+      for(const[x,y,w,h,k]of shuf(bc)){if(pb>=nb)break;const cells=w===2?[key(x,y),key(x+1,y)]:[key(x,y),key(x,y+1)];if(cells.some(c=>used.has(c)))continue;cells.forEach(c=>used.add(c));P.push(mkBg(x,y,w,h,k));pb++}
+      if(pb<nb)continue}
+    let ns=ri(...cfg.sm);if(ns%2)ns+=ns<cfg.sm[1]?1:-1;
+    const sc=[];for(let x=0;x<C;x++)for(let y=0;y<R;y++)if(!used.has(key(x,y)))[[0,-1,0],[1,0,1],[0,1,2],[-1,0,3]].forEach(([dx,dy,s])=>{if(inB(x+dx,y+dy))[[0,1],[1,2],[2,3],[3,0]][s].forEach(k=>sc.push([x,y,k]))});
+    let ps=0;for(const[x,y,k]of shuf(sc)){if(ps>=ns)break;if(used.has(key(x,y)))continue;used.add(key(x,y));P.push(mkSm(x,y,k));ps++}
+    if(ps<ns)continue;
+    let a=[99,99],b=[-1,-1];P.forEach(p=>p.v.forEach(q=>{a=[Math.min(a[0],q[0]),Math.min(a[1],q[1])];b=[Math.max(b[0],q[0]),Math.max(b[1],q[1])]}));
+    const dx=Math.round((C-(b[0]-a[0]))/2-a[0]),dy=Math.round((R-(b[1]-a[1]))/2-a[1]);
+    P.forEach(p=>p.v=p.v.map(q=>[q[0]+dx,q[1]+dy]));
+    return P}
+  return null}
+const tally=P=>{let s=0,m=0,b=0;P.forEach(p=>{if(p.k==='sq')s++;else if(p.k==='sm')m++;else if(!p.part||p.part==='a')b++});return{s,m,b,total:s+m/2+b}};
+
+/* ---------- fabrics ---------- */
+const FAB={t:['var(--f1)','var(--f2)'],red:['#f4bcb8','#d9534f'],blue:['#bcd0ec','#4a6fa5'],yel:['#ffe08a','#d9a400'],mint:['#c4ead9','#3f9f80'],lil:['#ddd0f2','#8a6cc4'],h_sq:['#bcd7f2','#7fa9d6'],h_sm:['#f6b8cf','#d97ea0'],h_bg:['#f8dd78','#d6b13b']};
+
+const pts=v=>v.map(q=>q[0].toFixed(3)+','+q[1].toFixed(3)).join(' ');
+
+/* ---------- board ---------- */
+class Board{
+  constructor(svg,C,R,o={}){Object.assign(this,{svg,C,R,P:[],sel:null,marks:new Map(),hint:false,marker:false,busy:false,nums:null,cuts:[],ghost:[],onChange:o.onChange||(()=>{}),onSel:o.onSel||(()=>{})});
+    svg.setAttribute('viewBox',`-0.25 -0.25 ${C+.5} ${R+.5}`);
+    let g='';for(let x=0;x<=C;x++)g+=`M${x} 0V${R}`;for(let y=0;y<=R;y++)g+=`M0 ${y}H${C}`;this.gridD=g;
+    svg.addEventListener('pointerdown',e=>this.down(e));svg.addEventListener('pointermove',e=>this.move(e));
+    svg.addEventListener('pointerup',e=>this.up(e));svg.addEventListener('pointercancel',e=>this.up(e));svg.addEventListener('pointerleave',()=>{if(this.preview){this.preview=null;this.draw(true)}})}
+  set(P){this.P=P.map(clone);this.sel=null;this.marks.clear();this.nums=null;this.cuts=[];this.ghost=[];this.draw();this.onSel()}
+  get(){return this.P.find(p=>p.id===this.sel)}
+  pt(e){const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(this.svg.getScreenCTM().inverse());return[q.x,q.y]}
+  down(e){if(this.busy)return;if(this.tap&&this.tap(this.pt(e)))return;const el=e.target.closest('[data-id]');
+    if(!el){this.sel=null;this.draw();this.onSel();return}
+    const id=+el.dataset.id;
+    if(this.marker){if(this.marks.has(id))this.marks.delete(id);else this.marks.set(id,1);this.draw();return}
+    const i=this.P.findIndex(p=>p.id===id),p=this.P[i];this.P.splice(i,1);this.P.push(p);
+    this.sel=id;this.drag={s:this.pt(e),o:p.v.map(q=>q.slice()),m:false};
+    try{this.svg.setPointerCapture(e.pointerId)}catch(_){}
+    this.nums=null;this.draw();this.onSel()}
+  move(e){const d=this.drag;if(!d){if(this.hover){const pv=this.hover(this.pt(e));if(String(pv)!==String(this.preview)){this.preview=pv;this.draw(true)}}return}const p=this.get(),m=sub(this.pt(e),d.s);if(Math.hypot(...m)>.05)d.m=true;if(!d.m)return;
+    p.v=d.o.map(q=>add(q,m));this.draw(true)}
+  up(){const d=this.drag;if(!d)return;this.drag=null;const p=this.get();
+    if(d.m){const m=sub(p.v[0],d.o[0]);p.v=d.o.map(q=>add(q,[r2(m[0]),r2(m[1])]));this.clamp(p);this.onChange()}
+    this.draw()}
+  snap(p){const m=[r2(p.v[0][0])-p.v[0][0],r2(p.v[0][1])-p.v[0][1]];p.v=p.v.map(q=>[r2(q[0]+m[0]),r2(q[1]+m[1])]);this.clamp(p)}
+  clamp(p){let x0=Math.min(...p.v.map(q=>q[0])),x1=Math.max(...p.v.map(q=>q[0])),y0=Math.min(...p.v.map(q=>q[1])),y1=Math.max(...p.v.map(q=>q[1]));
+    const dx=x0<0?-x0:x1>this.C?this.C-x1:0,dy=y0<0?-y0:y1>this.R?this.R-y1:0;p.v=p.v.map(q=>[q[0]+dx,q[1]+dy])}
+  rotate(){const p=this.get();if(!p||this.busy)return;const c=cen(p.v);p.v=p.v.map(q=>add(c,rot(sub(q,c),Math.PI/2)));this.snap(p);this.nums=null;this.draw();this.onChange()}
+  flip(){const p=this.get();if(!p||this.busy)return;const c=cen(p.v);p.v=p.v.map(q=>[2*c[0]-q[0],q[1]]);this.snap(p);this.nums=null;this.draw();this.onChange()}
+  cut(){const p=this.get();if(!p||this.busy||p.k!=='bg'||p.part)return false;const[a,b]=cutBig(p);const i=this.P.indexOf(p);this.P.splice(i,1,a,b);this.sel=b.id;this.draw();this.onSel();this.onChange();return true}
+  remove(){const p=this.get();if(!p||this.busy)return;this.P.splice(this.P.indexOf(p),1);this.marks.delete(p.id);this.sel=null;this.draw();this.onSel();this.onChange()}
+  draw(fast){
+    const fill=p=>FAB[this.hint?'h_'+p.k:(p.f||'t')][0],cid=this.svg.id+'-clip';
+    let st='',sh='';for(let i=0;i<2*this.C;i++)st+=`M${i/2} 0h.25V${this.R}h-.25Z`;for(let j=0;j<2*this.R;j++)sh+=`M0 ${j/2}V${j/2+.25}H${this.C}V${j/2}Z`;
+    let h=`<defs><clipPath id="${cid}">${this.P.map(p=>`<polygon points="${pts(p.v)}"/>`).join('')}</clipPath></defs><rect x="0" y="0" width="${this.C}" height="${this.R}" style="fill:var(--paper)"/>`;
+    h+=this.ghost.map(g=>`<polygon points="${pts(g)}" style="fill:var(--grid)" opacity=".35"/>`).join('');
+    h+=this.P.map(p=>`<polygon class="pc" data-id="${p.id}" points="${pts(p.v)}" style="fill:${fill(p)};stroke:${fill(p)}" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`).join('');
+    h+=`<g clip-path="url(#${cid})" fill="rgba(40,30,20,.15)" pointer-events="none"><path d="${st}"/><path d="${sh}"/></g>`;
+    h+=`<path d="${this.gridD}" style="stroke:var(--grid)" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" pointer-events="none" opacity=".85"/>`;
+    h+=this.P.map(p=>`<polygon points="${pts(p.v)}" fill="none" style="stroke:var(--edge)" stroke-width="1" opacity=".55" vector-effect="non-scaling-stroke" pointer-events="none"/>`).join('');
+    if(!fast)this._e=segD(edges(this.P));
+    h+=`<path d="${this._e||''}" style="stroke:var(--edge)" stroke-width="2.8" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none" pointer-events="none"/>`;
+    if(this.hint)h+=this.P.filter(p=>p.k==='bg'&&!p.part).map(p=>{const xs=p.v.map(q=>q[0]),ys=p.v.map(q=>q[1]),x=Math.min(...xs),y=Math.min(...ys);return`<rect x="${x}" y="${y}" width="${Math.max(...xs)-x}" height="${Math.max(...ys)-y}" fill="none" style="stroke:var(--mark)" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" pointer-events="none"/>`}).join('');
+    h+=this.cuts.map(([a,b])=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--mark)" stroke-width="3" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" pointer-events="none"/>`).join('');
+    if(this.preview)h+=`<polygon points="${pts(this.preview)}" style="fill:var(--mark);stroke:var(--mark)" fill-opacity=".18" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+    const s=this.get();if(s)h+=`<polygon points="${pts(s.v)}" fill="none" style="stroke:var(--mark)" stroke-width="3.5" stroke-dasharray="7 4" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+    for(const id of this.marks.keys()){const p=this.P.find(q=>q.id===id);if(!p)continue;const[x,y]=cen(p.v);
+      h+=`<g pointer-events="none"><circle cx="${x}" cy="${y}" r=".22" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path d="M${x-.11} ${y+.01}l.08 .08l.15 -.16" fill="none" style="stroke:light-dark(#11743f,#6fdc9c)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>`}
+    if(this.nums)h+=this.nums.map(([x,y],i)=>`<text x="${x+.5}" y="${y+.52}" font-size=".42" font-weight="700" text-anchor="middle" dominant-baseline="central" style="fill:var(--edge)" pointer-events="none">${i+1}</text>`).join('');
+    this.svg.innerHTML=h}
+}
+function cutBig(p){const[R,L,S]=p.v,F=mul(add(R,L),.5),M=mul(add(L,S),.5);
+  return[{...mk('bg',[R,F,M,S]),part:'a',f:p.f},{...mk('bg',[F,L,M]),part:'b',f:p.f,pivot:M}]}
+
+/* rigid animation */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animate(board,moves,dur=900){
+  return new Promise(res=>{if(RM())dur=0;const t0=performance.now(),ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+    moves.forEach(m=>{m.o=m.p.v.map(q=>q.slice());m.c0=cen(m.o)});
+    const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=ease(k);
+      moves.forEach(m=>{const c=add(m.c0,mul(sub(m.c1,m.c0),e));m.p.v=m.o.map(q=>add(c,rot(sub(q,m.c0),m.th*e)))});
+      board.draw(k<1);if(k<1)requestAnimationFrame(step);else{moves.forEach(m=>m.p.v=m.p.v.map(q=>[r2(q[0]),r2(q[1])]));board.draw();res()}};
+    requestAnimationFrame(step)})}
+function fitTo(p,Rt,legs){for(const T of legs){const th=ang(sub(p.v[1],p.v[0]),sub(T,Rt)),o=add(Rt,rot(sub(p.v[2],p.v[0]),th));
+  if(legs.some(U=>d2(U,o)<1e-6)){const c0=cen(p.v);return{p,th,c1:add(Rt,rot(sub(c0,p.v[0]),th))}}}return null}
+
+/* keypad helper */
+function pad(el,input){const keys=['1','2','3','4','5','6','7','8','9','0','⌫','清除'];
+  el.innerHTML=keys.map((k,i)=>`<button id="${el.id}-${i}" data-k="${k}" aria-label="${k==='⌫'?'刪除一位':k}">${k}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='⌫')input.value=input.value.slice(0,-1);else if(k==='清除')input.value='';else if(input.value.length<3)input.value+=k};
+  input.addEventListener('input',()=>{input.value=input.value.replace(/\D/g,'').slice(0,3)})}
+const setP=(id,v)=>$(id).setAttribute('aria-pressed',v);
+
+/* ---------- 裁縫模式 ---------- */
+const T={level:'mid',orig:[],wrong:0,done:false,helped:false,all:0,ok:0,sewn:false,sol:false};
+const tb=new Board($('tb'),12,9,{onSel:()=>tSel(),onChange:()=>{if(T.sewn){T.sewn=false;setP('t-sew',false)}}});
+function tSel(){const p=tb.get();$('t-rot').disabled=$('t-flip').disabled=!p;$('t-cut').disabled=!(p&&p.k==='bg'&&!p.part)}
+function tNew(){if(tb.busy)return;T.orig=gen(T.level);tb.set(T.orig);Object.assign(T,{wrong:0,done:false,helped:false,sewn:false,sol:false});
+  $('t-ans').value='';$('t-fb').textContent='';$('t-fb').className='fb';$('t-sol').hidden=true;setP('t-sew',false);setP('t-solb',false);
+  $('t-cap').textContent='點一下布塊可以拖曳、旋轉；大三角可以「剪一刀」。'}
+function tSolHTML(){const{s,m,b,total}=tally(T.orig);
+  let t=`<div><span class="key" style="background:${FAB.h_sq[0]}"></span>整格 ${s} 個 → ${s} 平方公分</div>`;
+  if(m)t+=`<div><span class="key" style="background:${FAB.h_sm[0]}"></span>半格小三角 ${m} 個 → 2 個拼 1 格，${m} ÷ 2 ＝ ${m/2} 平方公分</div>`;
+  if(b)t+=`<div><span class="key" style="background:${FAB.h_bg[0]}"></span>大三角 ${b} 個 → 每個剪一刀、轉半圈就是 1 格，共 ${b} 平方公分</div>`;
+  return t+`<div style="margin-top:6px;font-weight:700;font-size:18px">${s}${m?' ＋ '+m/2:''}${b?' ＋ '+b:''} ＝ ${total} 平方公分</div>`}
+function tCheck(){if(!T.orig.length)return;const v=$('t-ans').value.trim(),fb=$('t-fb');
+  if(!/^\d+$/.test(v)){fb.className='fb bad';fb.textContent='先輸入一個數字喔';return}
+  const{total}=tally(T.orig);
+  if(+v===total){fb.className='fb ok';fb.textContent=`答對了！這塊布是 ${total} 平方公分。`;
+    if(!T.done){T.done=true;T.all++;if(!T.wrong&&!T.helped)T.ok++;$('s-all').textContent=T.all;$('s-ok').textContent=T.ok}}
+  else{T.wrong++;fb.className='fb bad';fb.textContent=T.wrong===1?'差一點，再數一次。斜斜剪開的小塊有沒有拼對？':'還不對。試試「防漏數標記」，或把大三角剪一刀拼拼看。'}}
+async function tSew(){
+  if(tb.busy)return;
+  if(T.sewn){tb.set(T.orig);T.sewn=false;setP('t-sew',false);$('t-cap').textContent='布塊回到原來的樣子了。';return}
+  T.helped=true;tb.set(T.orig);tb.busy=true;setP('t-sew',true);
+  const bgs=tb.P.filter(p=>p.k==='bg');
+  if(bgs.length){$('t-cap').textContent='第 1 步：大三角從斜邊的中點剪一刀……';
+    const parts=[];bgs.forEach(p=>{const[a,b]=cutBig(p);tb.P.splice(tb.P.indexOf(p),1,a,b);parts.push(b);tb.cuts.push([b.v[0],b.pivot])});
+    tb.draw();await sleep(RM()?0:900);
+    $('t-cap').textContent='第 2 步：剪下來的小角轉半圈，補成 1 整格。';
+    await animate(tb,parts.map(b=>({p:b,th:Math.PI,c1:sub(mul(b.pivot,2),cen(b.v))})));tb.cuts=[];tb.draw();await sleep(RM()?0:400)}
+  const sm=tb.P.filter(p=>p.k==='sm');
+  if(sm.length){$('t-cap').textContent=`第 ${bgs.length?3:1} 步：小三角兩個兩個拼成 1 格。`;
+    const moves=[],left=sm.slice();
+    while(left.length>1){const a=left.shift();let bi=0,bd=1e9;left.forEach((q,i)=>{const d=d2(cen(q.v),cen(a.v));if(d<bd){bd=d;bi=i}});const b=left.splice(bi,1)[0];
+      const c=cen(a.v),cell=[Math.floor(c[0]),Math.floor(c[1])],cs=corners(...cell),k=cs.findIndex(q=>d2(q,a.v[0])<1e-6);
+      const m=fitTo(b,cs[(k+2)%4],[cs[(k+1)%4],cs[(k+3)%4]]);if(m)moves.push(m)}
+    await animate(tb,moves,1000)}
+  tb.nums=fullCells(tb.P,tb.C,tb.R);tb.draw();tb.busy=false;T.sewn=true;
+  $('t-cap').innerHTML=`補好了！全部變成整格，數一數一共 <strong>${tb.nums.length} 格</strong>，就是 ${tb.nums.length} 平方公分。`}
+document.querySelectorAll('#v-tailor .lv button').forEach(b=>b.onclick=()=>{T.level=b.dataset.lv;document.querySelectorAll('#v-tailor .lv button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('t-lvname').textContent=LV[T.level].name;tNew()});
+$('t-new').onclick=tNew;$('t-check').onclick=tCheck;$('t-ans').addEventListener('keydown',e=>{if(e.key==='Enter')tCheck()});pad($('t-pad'),$('t-ans'));
+$('t-rot').onclick=()=>tb.rotate();$('t-flip').onclick=()=>tb.flip();
+$('t-cut').onclick=()=>{if(tb.cut())$('t-cap').textContent='剪開了！把小角轉一轉、拖一拖，看能不能補成 1 整格。'};
+$('t-reset').onclick=()=>{if(tb.busy)return;tb.set(T.orig);T.sewn=false;setP('t-sew',false);$('t-cap').textContent='布塊回到原來的樣子了。'};
+$('t-mark').onclick=()=>{tb.marker=!tb.marker;setP('t-mark',tb.marker);$('t-cap').textContent=tb.marker?'數過的布塊點一下就打勾，再點一次取消。打勾時不能拖曳。':'防漏數標記關閉，可以拖曳布塊了。'};
+$('t-hint').onclick=()=>{tb.hint=!tb.hint;setP('t-hint',tb.hint);if(tb.hint)T.helped=true;
+  $('t-cap').innerHTML=tb.hint?`<span class="key" style="background:${FAB.h_sq[0]}"></span>整格　<span class="key" style="background:${FAB.h_sm[0]}"></span>半格小三角　<span class="key" style="background:${FAB.h_bg[0]}"></span>大三角（虛線是它所在的 2 格長方形）`:'';tb.draw()};
+$('t-sew').onclick=tSew;
+$('t-solb').onclick=()=>{T.sol=!T.sol;setP('t-solb',T.sol);if(T.sol)T.helped=true;$('t-sol').innerHTML=tSolHTML();$('t-sol').hidden=!T.sol};
+
+/* ---------- 設計模式 ---------- */
+const D={task:null,f:'red'};
+const db=new Board($('db'),14,10,{onSel:()=>dSel(),onChange:()=>dCount()});
+const FABS=[['red','紅格紋'],['blue','藍牛仔'],['yel','黃格紋'],['mint','薄荷'],['lil','薰衣草']];
+$('d-fab').innerHTML=FABS.map(([k,n])=>`<button id="fab-${k}" data-f="${k}" aria-label="${n}" aria-pressed="${k===D.f}" style="background:${FAB[k][0]};box-shadow:inset 0 0 0 6px ${FAB[k][1]}55"></button>`).join('');
+$('d-fab').onclick=e=>{const b=e.target.closest('button');if(!b)return;D.f=b.dataset.f;document.querySelectorAll('#d-fab button').forEach(x=>x.setAttribute('aria-pressed',x===b));const p=db.get();if(p){p.f=D.f;db.draw()}};
+const NAMES=['小背心','圍巾','小旗子','手提袋','帽子','枕頭套','小書包','領結','小裙子','風箏','小手帕','杯墊'];
+function dSel(){const p=db.get();$('d-rot').disabled=$('d-flip').disabled=$('d-del').disabled=!p}
+function dTask(){const N=ri(6,14);let sm=2*ri(0,2),bg=ri(0,2);if(N-sm/2-bg<2){sm=2;bg=1}
+  D.task={N,sm,bg,name:NAMES[ri(0,NAMES.length-1)]};dTaskShow();db.set([]);$('d-fb').textContent='';$('d-win').hidden=true}
+function dTaskShow(){const t=D.task;setP('d-draw',!!t);setP('d-free',!t);
+  $('d-task').innerHTML=t?`<p class="lbl" style="margin:0">任務卡</p><h2>縫一個「${t.name}」</h2><p>面積剛好 <strong>${t.N} 平方公分</strong>。${[t.sm?`<strong>${t.sm} 個小三角</strong>`:'',t.bg?`<strong>${t.bg} 個大三角</strong>`:''].filter(Boolean).join('、')?'要用 '+[t.sm?`<strong>${t.sm} 個小三角</strong>`:'',t.bg?`<strong>${t.bg} 個大三角</strong>`:''].filter(Boolean).join('、')+'，其他用整格':'只能用整格'}，布塊要連在一起。</p>`
+    :`<p class="lbl" style="margin:0">自由創作</p><h2>設計你自己的作品</h2><p>拼好後按「我拼好了」，看看你的作品有幾平方公分。</p>`;dCount()}
+function dCount(){const{s,m,b}=tally(db.P);$('d-cnt').innerHTML=`已用：整格 <b>${s}</b>　小三角 <b>${m}</b>　大三角 <b>${b}</b>`}
+function free(shape){const S=[];shape.forEach(([x,y])=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++)S.push([x+(i+.5)/4+.01,y+(j+.5)/4+.02])});return S}
+D.tool='sq';
+function shapeAt(t,[px,py]){const C=db.C,R=db.R;if(px<0||py<0||px>=C||py>=R)return null;
+  const x=Math.floor(px),y=Math.floor(py),fx=px-x,fy=py-y,k=fy<.5?(fx<.5?0:1):(fx<.5?3:2);
+  if(t==='sq')return mkSq(x,y);if(t==='sm')return mkSm(x,y,k);
+  const h=t==='bh',w=h?2:1,hh=h?1:2,left=k===0||k===3,top=k<2;
+  let x0=h?(left?x:x-1):x,y0=h?y:(top?y:y-1);x0=Math.max(0,Math.min(C-w,x0));y0=Math.max(0,Math.min(R-hh,y0));
+  return mkBg(x0,y0,w,hh,k)}
+function fits(P){for(let i=0;i<8;i++)for(let j=0;j<8;j++){const q=[0,0];const xs=P.v.map(v=>v[0]),ys=P.v.map(v=>v[1]);
+  const pt=[Math.min(...xs)+(Math.max(...xs)-Math.min(...xs))*(i+.43)/8,Math.min(...ys)+(Math.max(...ys)-Math.min(...ys))*(j+.57)/8];
+  if(inPoly(pt,P.v)&&inside(db.P,pt))return false}return true}
+db.tap=pt=>{
+  if(db.P.some(p=>inPoly(pt,p.v)))return false;
+  if(db.sel){db.sel=null;db.draw();dSel();return true}
+  const P=shapeAt(D.tool,pt);if(!P)return true;
+  if(!fits(P)){$('d-cap').textContent='這裡會跟其他布塊疊在一起，換個位置試試。';return true}
+  P.f=D.f;db.P.push(P);db.preview=null;db.draw();dCount();$('d-win').hidden=true;
+  $('d-cap').textContent='放好了！點一下布塊可以選取，再旋轉、翻轉、刪除，或直接拖曳。';return true};
+db.hover=pt=>{if(db.sel)return null;if(db.P.some(p=>inPoly(pt,p.v)))return null;const P=shapeAt(D.tool,pt);return P?P.v:null};
+function dTool(t){D.tool=t;document.querySelectorAll('#d-pal button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));db.sel=null;db.preview=null;db.draw();dSel();
+  $('d-cap').textContent=t==='sm'?'點格子裡靠近哪個角，三角形的直角就在那個角。':t==='bh'||t==='bv'?'點一下就放一個跨兩格的大三角，點的位置靠近哪個角，直角就在那裡。':'在設計台上點一下，就會填滿那一格。點已經放好的布塊可以選取，再旋轉、翻轉或刪除。'}
+function dCheck(){const fb=$('d-fb');$('d-win').hidden=true;
+  if(!db.P.length){fb.className='fb bad';fb.textContent='設計台上還沒有布塊喔。';return}
+  const C=db.C,R=db.R,N=8,grid=[];let over=false;
+  for(let j=0;j<R*N;j++)for(let i=0;i<C*N;i++){const q=[(i+.37)/N,(j+.61)/N];let c=0;for(const p of db.P)if(inPoly(q,p.v))c++;if(c>1)over=true;grid.push(c>0)}
+  if(over){fb.className='fb bad';fb.textContent='有布塊疊在一起了，把它們分開再試一次。';return}
+  const seen=new Uint8Array(grid.length);let comps=0;
+  for(let s=0;s<grid.length;s++){if(!grid[s]||seen[s])continue;comps++;const st=[s];seen[s]=1;
+    while(st.length){const c=st.pop(),i=c%(C*N),j=(c-i)/(C*N);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=C*N||nj>=R*N)return;const n=nj*C*N+ni;if(grid[n]&&!seen[n]){seen[n]=1;st.push(n)}})}}
+  if(comps>1){fb.className='fb bad';fb.textContent='布塊沒有全部連在一起，要邊對邊縫起來喔。';return}
+  const area=Math.round(db.P.reduce((s,p)=>s+parea(p.v),0)*2)/2,{m,b}=tally(db.P),t=D.task;
+  if(!t){fb.className='fb ok';fb.textContent='';$('d-win').innerHTML=`<strong>作品完成！</strong>你的作品面積是 ${area} 平方公分。`;$('d-win').hidden=false;return}
+  const msg=[];if(m!==t.sm)msg.push(t.sm?`小三角要用 ${t.sm} 個`:'這張任務卡不用小三角');if(b!==t.bg)msg.push(t.bg?`大三角要用 ${t.bg} 個`:'這張任務卡不用大三角');if(area!==t.N)msg.push(`面積還不是 ${t.N} 平方公分，再數一數`);
+  if(msg.length){fb.className='fb bad';fb.textContent=msg.join('；')+'。';return}
+  fb.textContent='';$('d-win').innerHTML=`<strong>任務完成！</strong>你的「${t.name}」剛好 ${t.N} 平方公分。<div style="margin-top:10px"><button class="big" id="d-next" style="font-size:17px;padding:6px 18px">下一張任務卡</button></div>`;$('d-win').hidden=false;$('d-next').onclick=dTask}
+$('d-draw').onclick=dTask;$('d-done').onclick=dCheck;$('d-free').onclick=()=>{D.task=null;dTaskShow();$('d-fb').textContent='';$('d-win').hidden=true};
+document.querySelectorAll('#d-pal button').forEach(b=>b.onclick=()=>dTool(b.dataset.t));
+$('d-rot').onclick=()=>db.rotate();$('d-flip').onclick=()=>db.flip();$('d-del').onclick=()=>db.remove();$('d-clear').onclick=()=>{db.set([]);dCount();$('d-win').hidden=true;$('d-fb').textContent=''};
+
+/* ---------- 設計師工作室 ---------- */
+const W={qs:[],imgs:[]};let DL=null;
+(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(_){DL=null}})();
+function makeQ(level){const P=gen(level);let a=[99,99];P.forEach(p=>p.v.forEach(q=>{a=[Math.min(a[0],q[0]),Math.min(a[1],q[1])]}));
+  P.forEach(p=>p.v=p.v.map(q=>[q[0]-a[0],q[1]-a[1]]));const w=Math.max(...P.flatMap(p=>p.v.map(q=>q[0]))),h=Math.max(...P.flatMap(p=>p.v.map(q=>q[1])));return{P,w,h,level,...tally(P)}}
+const lvFor=(i,n)=>{const v=$('w-lv').value;return v!=='mix'?v:['easy','mid','hard'][Math.min(2,Math.floor(i*3/n))]};
+const PW=1240,PH=1754,FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+function drawPage(qs,start,pageNo,pages,title){
+  const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.fillStyle='#111';g.textBaseline='alphabetic';
+  g.font=`700 40px ${FONT}`;g.fillText(title,80,120);
+  g.font=`400 24px ${FONT}`;g.fillText('班級：＿＿＿＿　座號：＿＿＿＿　姓名：＿＿＿＿＿＿＿＿',80,172);
+  g.fillStyle='#444';g.font=`400 22px ${FONT}`;g.fillText('每一小格代表 1 平方公分。算一算，每個圖形的面積是多少平方公分？',80,218);
+  const top=250,bot=PH-90,gap=24,cw=(PW-160-30)/2,ch=(bot-top-3*gap)/4;
+  const mw=Math.max(...qs.map(q=>q.w)),mh=Math.max(...qs.map(q=>q.h));
+  const cell=Math.min((cw-40)/(mw+2),(ch-100)/(mh+2),46);
+  qs.forEach((q,i)=>{const col=i%2,row=Math.floor(i/2),x=80+col*(cw+30),y=top+row*(ch+gap);
+    g.strokeStyle='#9a9a9a';g.lineWidth=2;g.beginPath();g.roundRect(x,y,cw,ch,14);g.stroke();
+    g.fillStyle='#111';g.font=`700 28px ${FONT}`;g.fillText(`${start+i+1}.`,x+20,y+42);
+    const gw=(q.w+2)*cell,gh=(q.h+2)*cell,ox=x+(cw-gw)/2,oy=y+50+(ch-100-gh)/2,X=p=>ox+(p[0]+1)*cell,Y=p=>oy+(p[1]+1)*cell;
+    g.fillStyle='#e4e4e4';q.P.forEach(p=>{g.beginPath();p.v.forEach((v,k)=>k?g.lineTo(X(v),Y(v)):g.moveTo(X(v),Y(v)));g.closePath();g.fill()});
+    g.strokeStyle='#b8b8b8';g.lineWidth=1.5;g.beginPath();for(let a=0;a<=q.w+2;a++){g.moveTo(ox+a*cell,oy);g.lineTo(ox+a*cell,oy+gh)}for(let b=0;b<=q.h+2;b++){g.moveTo(ox,oy+b*cell);g.lineTo(ox+gw,oy+b*cell)}g.stroke();
+    g.strokeStyle='#1a1a1a';g.lineWidth=3;g.lineCap='round';g.beginPath();edges(q.P).forEach(([a,b])=>{g.moveTo(X(a),Y(a));g.lineTo(X(b),Y(b))});g.stroke();
+    g.fillStyle='#111';g.font=`400 24px ${FONT}`;g.textAlign='right';g.fillText('答：（　　　　）平方公分',x+cw-20,y+ch-20);g.textAlign='left'});
+  g.fillStyle='#777';g.font=`400 20px ${FONT}`;g.textAlign='center';g.fillText(`第 ${pageNo} 頁／共 ${pages} 頁`,PW/2,PH-44);g.textAlign='left';
+  return cv}
+function drawKey(title,pages){const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.fillStyle='#111';g.font=`700 40px ${FONT}`;g.fillText(title+'　解答',80,120);
+  const colW=(PW-160)/3;W.qs.forEach((q,i)=>{const c=Math.floor(i/16),r=i%16,x=80+c*colW,y=200+r*84;
+    g.fillStyle='#111';g.font=`700 26px ${FONT}`;g.fillText(`${i+1}.　${q.total} 平方公分`,x,y);
+    g.fillStyle='#555';g.font=`400 19px ${FONT}`;g.fillText(`整格 ${q.s}${q.m?'、半格 '+q.m:''}${q.b?'、大三角 '+q.b:''}`,x+44,y+30)});
+  g.fillStyle='#777';g.font=`400 20px ${FONT}`;g.textAlign='center';g.fillText(`第 ${pages} 頁／共 ${pages} 頁`,PW/2,PH-44);return cv}
+function canvases(){const title=$('w-title').value.trim()||'面積練習',n=Math.ceil(W.qs.length/8),key=$('w-key').checked,pages=n+(key?1:0),out=[];
+  for(let i=0;i<n;i++)out.push(drawPage(W.qs.slice(i*8,i*8+8),i*8,i+1,pages,title));if(key)out.push(drawKey(title,pages));return out}
+async function wRender(){await document.fonts.ready;const cs=canvases(),n=Math.ceil(W.qs.length/8);
+  $('w-pages').innerHTML=cs.map((c,i)=>`<div class="pg"><img alt="考卷第 ${i+1} 頁預覽" src="${c.toDataURL('image/jpeg',.85)}">${i<n?`<div class="reroll" aria-label="換題">${W.qs.slice(i*8,i*8+8).map((_,j)=>`<button id="rr-${i*8+j}" data-i="${i*8+j}">換 ${i*8+j+1}</button>`).join('')}</div>`:''}</div>`).join('')}
+$('w-gen').onclick=async()=>{const n=+$('w-n').value;W.qs=[];for(let i=0;i<n;i++)W.qs.push(makeQ(lvFor(i,n)));$('w-fb').className='fb';$('w-fb').textContent=`已產生 ${n} 題。`;await wRender()};
+$('w-pages').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;W.qs[i]=makeQ(lvFor(i,W.qs.length));await wRender();$(`rr-${i}`)?.focus()};
+['w-title','w-key'].forEach(id=>$(id).addEventListener('change',()=>{if(W.qs.length)wRender()}));
+function loadPDF(){if(window.jspdf)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+$('w-pdf').onclick=async()=>{const fb=$('w-fb');
+  if(!W.qs.length){fb.className='fb bad';fb.textContent='先按「產生題目」。';return}
+  fb.className='fb';fb.textContent='正在製作 PDF……';
+  try{await loadPDF();await document.fonts.ready;const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+    canvases().forEach((c,i)=>{if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)});
+    const name=($('w-title').value.trim()||'面積練習').replace(/[\\/:*?"<>|]/g,'')+'.pdf';
+    if(DL){await DL.save({filename:name,data:pdf.output('arraybuffer')});fb.className='fb ok';fb.textContent='PDF 已交給瀏覽器下載。'}
+    else{const url=URL.createObjectURL(pdf.output('blob')),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      fb.className='fb ok';fb.textContent=window.claude?'如果沒有開始下載，表示這裡不能直接下載，請把網頁放到自己的網站上使用。':'PDF 已開始下載。'}}
+  catch(err){fb.className='fb bad';fb.textContent=err&&err.code==='declined'?'已取消下載。':'匯出沒有成功，請再試一次。'}};
+
+/* ---------- 超速裁縫鋪 ---------- */
+const S={mode:'in',rev:'each',run:false,paused:false,q:null,i:0,ok:0,all:0,left:0,dur:20,t0:0,phase:'q',times:[],list:[],timer:null};
+const sb=new Board($('sb'),12,9);sb.busy=true;sb.draw();
+const qb=new Board($('qb'),12,9);qb.busy=true;
+pad($('p-pad'),$('p-in'));
+const E=n=>$((S.mode==='show'?'q-':'p-')+n),B=()=>S.mode==='show'?qb:sb;
+['p-m-in','p-m-show'].forEach(id=>$(id).onclick=()=>{S.mode=id==='p-m-in'?'in':'show';setP('p-m-in',S.mode==='in');setP('p-m-show',S.mode==='show');pRevUI()});
+function pRevUI(){const sh=S.mode==='show';$('p-r-none').hidden=!sh;$('p-rbox').style.gridTemplateColumns=`repeat(${sh?3:2},minmax(0,1fr))`;if(!sh&&S.rev==='none')S.rev='each';
+  document.querySelectorAll('#p-revopts .mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===S.rev));
+  $('p-fsnote').textContent=(sh?'按「開始計時」後會切換成全螢幕投影。':'')+(S.rev==='each'?'每題時間到會顯示題目和答案。':S.rev==='end'?'全部做完後一起檢討，點題目可以放大。':'不顯示答案。')}
+document.querySelectorAll('#p-revopts .mode').forEach(b=>b.onclick=()=>{S.rev=b.dataset.r;pRevUI()});
+const pN=()=>+$('p-n').value,pLv=i=>{const v=$('p-lv').value,n=pN()||30;return v!=='mix'?v:['easy','mid','hard'][Math.min(2,Math.floor(i*3/n))]};
+const qLabel=()=>`第 ${S.i}${pN()?' / '+pN():''} 題`;
+function pAnsText(q){return`答案：${q.total} 平方公分<small>整格 ${q.s}${q.m?`＋半格 ${q.m} 個（${q.m}÷2＝${q.m/2}）`:''}${q.b?`＋大三角 ${q.b} 個（各 1 格）`:''}</small>`}
+function pNext(){
+  if(pN()&&S.i>=pN())return pEnd();
+  const P=gen(pLv(S.i));S.q={P,...tally(P),ans:null,ok:false,sec:null};S.list.push(S.q);S.i++;S.all++;const b=B();b.set(P);b.busy=true;
+  E('qno').textContent=qLabel();E('rev').innerHTML='';$('p-in').value='';$('p-fb').textContent='';$('p-fb').className='fb';
+  $('p-all').textContent=S.all;S.phase='q';S.dur=+$('p-sec').value;S.left=S.dur*1000;S.t0=performance.now();S.answered=false;
+  if(S.mode==='in')setTimeout(()=>{try{$('p-in').focus({preventScroll:true})}catch(_){}},50)}
+function pTick(){if(!S.run||S.paused)return;const now=performance.now(),el=now-S.t0;S.t0=now;S.left-=el;
+  {const q=S.phase==='q',total=q?S.dur*1000:S.revDur,i=E('bar');E('secs').textContent=Math.max(0,Math.ceil(S.left/1000));i.style.width=Math.max(0,S.left/total*100)+'%';i.classList.toggle('low',q&&S.left<=Math.min(5000,total*.3));i.classList.toggle('rv2',!q)}
+  if(S.left<=0){if(S.phase==='q')pTimeUp();else pNext()}}
+function showAns(ms){S.phase='rev';S.revDur=ms;S.left=ms;E('rev').innerHTML=pAnsText(S.q);E('secs').textContent=Math.ceil(ms/1000);E('bar').style.width='100%';E('bar').classList.remove('low');E('bar').classList.add('rv2');const b=B();b.hint=true;b.draw();b.hint=false}
+function pTimeUp(){
+  if(S.mode==='in'&&!S.answered){$('p-fb').className='fb bad';$('p-fb').textContent='時間到！'}
+  if(S.rev==='each')showAns(5000);else pNext()}
+function pSubmit(){if(!S.run||S.phase!=='q'||S.answered)return;const v=$('p-in').value.trim(),fb=$('p-fb');
+  if(!/^\d+$/.test(v)){fb.className='fb bad';fb.textContent='先輸入數字';return}
+  S.q.ans=+v;
+  if(+v===S.q.total){S.answered=true;S.ok++;S.q.ok=true;S.q.sec=S.dur-S.left/1000;$('p-ok').textContent=S.ok;S.times.push(S.q.sec);fb.className='fb ok';fb.textContent='答對了！';
+    if(S.rev==='each'){showAns(5000);$('p-rev').innerHTML='答對了！'+pAnsText(S.q).replace('答案：','')}else{S.phase='rev';S.revDur=800;S.left=S.revDur}}
+  else{fb.className='fb bad';fb.textContent='不對喔，再算一次';$('p-in').value=''}}
+function pStart(){Object.assign(S,{run:true,paused:false,i:0,ok:0,all:0,times:[],list:[]});$('p-ok').textContent=0;
+  $('p-end').hidden=true;
+  if(S.mode==='show'){const st=$('stage');st.hidden=false;$('q-body').innerHTML='';$('q-body').appendChild(qb.svg);$('q-pause').textContent='暫停';$('q-pause').hidden=$('q-skip').hidden=false;$('q-stop').textContent='結束';
+    try{const r=st.requestFullscreen&&st.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(_){}}
+  else{$('p-set').hidden=true;$('p-run').hidden=false;$('p-pause').textContent='暫停'}
+  clearInterval(S.timer);S.timer=setInterval(pTick,100);pNext()}
+function miniSVG(q){const P=q.P;let a=[99,99],z=[-1,-1];P.forEach(p=>p.v.forEach(v=>{a=[Math.min(a[0],v[0]),Math.min(a[1],v[1])];z=[Math.max(z[0],v[0]),Math.max(z[1],v[1])]}));
+  const x0=a[0]-1,y0=a[1]-1,w=z[0]-a[0]+2,h=z[1]-a[1]+2;let g='';for(let x=x0;x<=x0+w;x++)g+=`M${x} ${y0}V${y0+h}`;for(let y=y0;y<=y0+h;y++)g+=`M${x0} ${y}H${x0+w}`;
+  return`<svg viewBox="${x0} ${y0} ${w} ${h}" aria-hidden="true">${P.map(p=>`<polygon points="${pts(p.v)}" style="fill:${FAB['h_'+p.k][0]}"/>`).join('')}<path d="${g}" style="stroke:var(--grid)" stroke-width="1" vector-effect="non-scaling-stroke" fill="none"/><path d="${segD(edges(P))}" style="stroke:var(--edge)" stroke-width="2.2" vector-effect="non-scaling-stroke" fill="none"/></svg>`}
+function qCard(q,i){const st=S.mode==='in'?(q.ok?`<span class="okm">答對</span>`:`<span class="bdm">${q.ans===null?'沒作答':'答 '+q.ans}</span>`):'';
+  return`<button class="rvc" data-i="${i}" aria-label="放大第 ${i+1} 題">${miniSVG(q)}<span>${i+1}.　${q.total} 平方公分 ${st}</span></button>`}
+function pReview(){const st=$('stage');st.hidden=false;$('q-qno').textContent='答案檢討';$('q-secs').textContent='';$('q-bar').style.width='0%';$('q-rev').innerHTML='';
+  $('q-pause').hidden=$('q-skip').hidden=true;$('q-stop').textContent='關閉';
+  $('q-body').innerHTML=`<div class="rv">${S.list.map(qCard).join('')}</div>`}
+function pZoom(i){if(i<0||i>=S.list.length)return;S.zi=i;const q=S.list[i];
+  const st=S.mode==='in'?`<p class="lbz">${q.ok?`答對了（${q.sec.toFixed(1)} 秒）`:q.ans===null?'沒有作答':`作答：${q.ans} 平方公分（不對）`}</p>`:'';
+  $('lb').innerHTML=`<div class="lbin"><div class="lbt">第 ${i+1} 題</div>${miniSVG(q)}<div class="srev">${pAnsText(q)}</div>${st}<div class="lbb"><button id="lb-prev" ${i?'':'disabled'}>上一題</button><button id="lb-close">返回</button><button id="lb-next" ${i<S.list.length-1?'':'disabled'}>下一題</button></div></div>`;
+  $('lb').hidden=false;$('lb-prev').onclick=()=>pZoom(i-1);$('lb-next').onclick=()=>pZoom(i+1);$('lb-close').onclick=()=>{$('lb').hidden=true};$('lb-close').focus()}
+$('q-body').addEventListener('click',e=>{const c=e.target.closest('.rvc');if(c)pZoom(+c.dataset.i)});
+function pEnd(){S.run=false;clearInterval(S.timer);const n=S.list.length;
+  if(S.mode==='show'){
+    if(S.rev==='end'&&n)return pReview();
+    $('q-qno').textContent='結束了';$('q-secs').textContent='';$('q-bar').style.width='0%';$('q-rev').innerHTML='';$('q-pause').hidden=$('q-skip').hidden=true;$('q-stop').textContent='關閉';
+    $('q-body').innerHTML=`<div class="sdone">全部 ${n} 題結束！</div>`;return}
+  $('p-run').hidden=true;$('p-set').hidden=false;$('p-qno').textContent='結束了';$('p-secs').textContent='--';$('p-bar').style.width='0%';
+  const avg=S.times.length?(S.times.reduce((a,b)=>a+b,0)/S.times.length).toFixed(1):null;
+  $('p-end').innerHTML=`<p class="lbl">這一輪成績</p><b>${S.ok} / ${n}</b><p>答對 ${S.ok} 題${avg?`，平均 ${avg} 秒算出一題`:''}。</p>${n?'<button class="big" id="p-rv" style="width:100%">檢討題目</button>':''}`;
+  $('p-end').hidden=false;$('p-rev').innerHTML='';sb.set([]);if(n)$('p-rv').onclick=pReview;
+  if(S.rev==='end'&&n)pReview()}
+function pClose(){$('stage').hidden=true;$('lb').hidden=true;try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}}
+function pPause(){if(!S.run)return;S.paused=!S.paused;S.t0=performance.now();E('pause').textContent=S.paused?'繼續':'暫停';E('qno').textContent=S.paused?'暫停中':qLabel()}
+function pSkip(){if(!S.run)return;S.paused=false;S.t0=performance.now();E('pause').textContent='暫停';if(S.rev==='each'&&S.phase==='q'){E('qno').textContent=qLabel();showAns(5000)}else pNext()}
+$('p-start').onclick=pStart;$('p-go').onclick=pSubmit;$('p-in').addEventListener('keydown',e=>{if(e.key==='Enter')pSubmit()});
+pRevUI();$('p-pause').onclick=pPause;$('q-pause').onclick=pPause;$('p-skip').onclick=pSkip;$('q-skip').onclick=pSkip;
+$('p-stop').onclick=pEnd;$('q-stop').onclick=()=>{if(S.run)pEnd();else pClose()};
+document.addEventListener('keydown',e=>{if($('stage').hidden)return;if(e.key===' '){e.preventDefault();pPause()}else if(e.key==='ArrowRight')pSkip();else if(e.key==='Escape'&&!S.run){if(!$('lb').hidden)$('lb').hidden=true;else pClose()}else if(!$('lb').hidden&&e.key==='ArrowLeft')pZoom(S.zi-1);else if(!$('lb').hidden&&e.key==='ArrowRight'&&!S.run)pZoom(S.zi+1)});
+
+/* ---------- styles, routing, keys ---------- */
+function route(){const v=['tailor','design','speed','studio'].includes(location.hash.slice(1))?location.hash.slice(1):'tailor';
+  if(v!=='speed'&&S.run&&S.mode==='in'){S.paused=true;$('p-pause').textContent='繼續'}
+  ['tailor','design','speed','studio'].forEach(k=>{$('v-'+k).hidden=k!==v;const a=$('nav-'+k);if(k===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='studio'&&!W.qs.length)$('w-gen').click()}
+addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const v=location.hash.slice(1)||'tailor',b=v==='design'?db:v==='tailor'?tb:null;if(!b)return;
+  if(e.key==='r'||e.key==='R')b.rotate();else if(e.key==='f'||e.key==='F')b.flip();else if((e.key==='Delete'||e.key==='Backspace')&&v==='design')b.remove();});
+tNew();tSel();dTask();dSel();route();
+}
+</script>
+</body>
+</html>
